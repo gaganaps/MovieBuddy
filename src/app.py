@@ -13,8 +13,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from src.guardrails import answer_query
-from src.retriever import load_lookup
-from src.vector_store import get_chroma_collection, get_embedding_model
+from src.vector_store import get_chroma_collection
 
 load_dotenv()
 
@@ -26,10 +25,7 @@ UI_INDEX_PATH = ROOT / "ui" / "index.html"
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Warm up singletons once at startup to fit Render's 512 MB RAM ceiling."""
-    load_lookup(LOOKUP_PATH)
-    get_embedding_model()
-    get_chroma_collection(CHROMA_DIR, create=False)
+    """Bind 0.0.0.0:$PORT immediately; load embedding model, lookup, and ChromaDB lazily on first request."""
     yield
 
 
